@@ -1,1 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play an MP3</title>
+</head>
+<body>
+  <label for="mp3-file">Choose an MP3 file:</label>
+  <input id="mp3-file" type="file" accept=".mp3,audio/mpeg">
 
+  <button id="play-button" type="button" disabled>Play MP3</button>
+  <audio id="audio-player"></audio>
+
+  <script>
+    const fileInput = document.getElementById("mp3-file");
+    const playButton = document.getElementById("play-button");
+    const audioPlayer = document.getElementById("audio-player");
+    let selectedFileUrl = null;
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      playButton.disabled = !file;
+
+      if (selectedFileUrl) {
+        URL.revokeObjectURL(selectedFileUrl);
+        selectedFileUrl = null;
+      }
+
+      if (file) {
+        selectedFileUrl = URL.createObjectURL(file);
+        audioPlayer.src = selectedFileUrl;
+      }
+    });
+
+    playButton.addEventListener("click", () => {
+      if (selectedFileUrl) {
+        audioPlayer.play();
+      }
+    });
+  </script>
+</body>
+</html>
