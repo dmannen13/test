@@ -10,17 +10,22 @@
   <input id="mp3-file" type="file" accept=".mp3,audio/mpeg">
 
   <button id="play-button" type="button" disabled>Play MP3</button>
+  <button id="loop-button" type="button" disabled>Start loop</button>
   <audio id="audio-player"></audio>
 
   <script>
     const fileInput = document.getElementById("mp3-file");
     const playButton = document.getElementById("play-button");
+    const loopButton = document.getElementById("loop-button");
     const audioPlayer = document.getElementById("audio-player");
     let selectedFileUrl = null;
 
     fileInput.addEventListener("change", () => {
       const file = fileInput.files[0];
       playButton.disabled = !file;
+      loopButton.disabled = !file;
+      audioPlayer.loop = false;
+      loopButton.textContent = "Start loop";
 
       if (selectedFileUrl) {
         URL.revokeObjectURL(selectedFileUrl);
@@ -35,6 +40,17 @@
 
     playButton.addEventListener("click", () => {
       if (selectedFileUrl) {
+        audioPlayer.play();
+      }
+    });
+
+    loopButton.addEventListener("click", () => {
+      if (!selectedFileUrl) return;
+
+      audioPlayer.loop = !audioPlayer.loop;
+      loopButton.textContent = audioPlayer.loop ? "Stop loop" : "Start loop";
+
+      if (audioPlayer.loop) {
         audioPlayer.play();
       }
     });
