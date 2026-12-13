@@ -10,9 +10,7 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       min-height: 100vh;
@@ -72,7 +70,8 @@
       gap: 14px;
     }
 
-    .speed-row {
+    .speed-row,
+    .volume-row {
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: center;
@@ -94,6 +93,25 @@
         0 5px 0 #292b35,
         0 9px 14px rgba(0, 0, 0, 0.24),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .volume-control {
+      display: grid;
+      grid-template-columns: 1fr 52px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #volume-slider {
+      width: 100%;
+      accent-color: #8b72ff;
+      cursor: pointer;
+    }
+
+    #volume-value {
+      min-width: 52px;
+      font-weight: 800;
+      text-align: right;
     }
 
     button {
@@ -149,13 +167,8 @@
     }
 
     @media (max-width: 420px) {
-      .controls {
-        padding: 22px;
-      }
-
-      .button-row {
-        grid-template-columns: 1fr;
-      }
+      .controls { padding: 22px; }
+      .button-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -187,6 +200,15 @@
         <option value="4">4X</option>
       </select>
     </div>
+
+    <div class="volume-row">
+      <label for="volume-slider">Volume:</label>
+      <div class="volume-control">
+        <input id="volume-slider" type="range" min="0" max="400" value="100" step="1">
+        <output id="volume-value" for="volume-slider">100%</output>
+      </div>
+    </div>
+
     <audio id="audio-player"></audio>
   </main>
 
@@ -195,6 +217,8 @@
     const playButton = document.getElementById("play-button");
     const loopButton = document.getElementById("loop-button");
     const speedSelect = document.getElementById("speed-select");
+    const volumeSlider = document.getElementById("volume-slider");
+    const volumeValue = document.getElementById("volume-value");
     const audioPlayer = document.getElementById("audio-player");
     let selectedFileUrl = null;
 
@@ -214,12 +238,22 @@
         selectedFileUrl = URL.createObjectURL(file);
         audioPlayer.src = selectedFileUrl;
         audioPlayer.playbackRate = Number(speedSelect.value);
+        applyVolume();
       }
     });
 
     speedSelect.addEventListener("change", () => {
       audioPlayer.playbackRate = Number(speedSelect.value);
     });
+
+    function applyVolume() {
+      const percent = Number(volumeSlider.value);
+      volumeValue.value = `${percent}%`;
+      volumeValue.textContent = `${percent}%`;
+      audioPlayer.volume = percent <= 100 ? percent / 100 : 1;
+    }
+
+    volumeSlider.addEventListener("input", applyVolume);
 
     playButton.addEventListener("click", () => {
       if (selectedFileUrl) {
