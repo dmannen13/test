@@ -72,6 +72,30 @@
       gap: 14px;
     }
 
+    .speed-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #speed-select {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: #343849;
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow:
+        0 5px 0 #292b35,
+        0 9px 14px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
     button {
       min-height: 52px;
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -107,7 +131,8 @@
     }
 
     button:focus-visible,
-    input:focus-visible {
+    input:focus-visible,
+    select:focus-visible {
       outline: 3px solid #c7baff;
       outline-offset: 3px;
     }
@@ -143,6 +168,24 @@
       <button id="play-button" type="button" disabled>Play MP3</button>
       <button id="loop-button" type="button" disabled>Start loop</button>
     </div>
+
+    <div class="speed-row">
+      <label for="speed-select">Speed:</label>
+      <select id="speed-select" aria-label="Playback speed">
+        <option value="0.25">0.25X</option>
+        <option value="0.5">0.5X</option>
+        <option value="0.75">0.75X</option>
+        <option value="1" selected>1X</option>
+        <option value="1.25">1.25X</option>
+        <option value="1.5">1.5X</option>
+        <option value="1.75">1.75X</option>
+        <option value="2">2X</option>
+        <option value="2.5">2.5X</option>
+        <option value="3">3X</option>
+        <option value="3.5">3.5X</option>
+        <option value="4">4X</option>
+      </select>
+    </div>
     <audio id="audio-player"></audio>
   </main>
 
@@ -150,6 +193,7 @@
     const fileInput = document.getElementById("mp3-file");
     const playButton = document.getElementById("play-button");
     const loopButton = document.getElementById("loop-button");
+    const speedSelect = document.getElementById("speed-select");
     const audioPlayer = document.getElementById("audio-player");
     let selectedFileUrl = null;
 
@@ -168,7 +212,12 @@
       if (file) {
         selectedFileUrl = URL.createObjectURL(file);
         audioPlayer.src = selectedFileUrl;
+        audioPlayer.playbackRate = Number(speedSelect.value);
       }
+    });
+
+    speedSelect.addEventListener("change", () => {
+      audioPlayer.playbackRate = Number(speedSelect.value);
     });
 
     playButton.addEventListener("click", () => {
