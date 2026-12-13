@@ -97,7 +97,7 @@
 
     .volume-control {
       display: grid;
-      grid-template-columns: 1fr 52px;
+      grid-template-columns: 1fr 64px;
       align-items: center;
       gap: 10px;
     }
@@ -109,7 +109,7 @@
     }
 
     #volume-value {
-      min-width: 52px;
+      min-width: 64px;
       font-weight: 800;
       text-align: right;
     }
@@ -204,7 +204,7 @@
     <div class="volume-row">
       <label for="volume-slider">Volume:</label>
       <div class="volume-control">
-        <input id="volume-slider" type="range" min="0" max="400" value="100" step="1">
+        <input id="volume-slider" type="range" min="0" max="1000" value="100" step="1">
         <output id="volume-value" for="volume-slider">100%</output>
       </div>
     </div>
