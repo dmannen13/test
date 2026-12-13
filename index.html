@@ -220,7 +220,29 @@
     const volumeSlider = document.getElementById("volume-slider");
     const volumeValue = document.getElementById("volume-value");
     const audioPlayer = document.getElementById("audio-player");
+
     let selectedFileUrl = null;
+    let audioContext = null;
+    let gainNode = null;
+
+    function setupAudioGain() {
+      if (gainNode) return;
+
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioContext.createMediaElementSource(audioPlayer);
+      gainNode = audioContext.createGain();
+      source.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      applyVolume();
+    }
+
+    async function startPlayback() {
+      setupAudioGain();
+      if (audioContext.state === "suspended") {
+        await audioContext.resume();
+      }
+      await audioPlayer.play();
+    }
 
     fileInput.addEventListener("change", () => {
       const file = fileInput.files[0];
@@ -250,14 +272,16 @@
       const percent = Number(volumeSlider.value);
       volumeValue.value = `${percent}%`;
       volumeValue.textContent = `${percent}%`;
-      audioPlayer.volume = percent <= 100 ? percent / 100 : 1;
+      if (gainNode) {
+        gainNode.gain.setTargetAtTime(percent / 100, audioContext.currentTime, 0.01);
+      }
     }
 
     volumeSlider.addEventListener("input", applyVolume);
 
     playButton.addEventListener("click", () => {
       if (selectedFileUrl) {
-        audioPlayer.play();
+        startPlayback().catch(console.error);
       }
     });
 
@@ -268,7 +292,7 @@
       loopButton.textContent = audioPlayer.loop ? "Stop loop" : "Start loop";
 
       if (audioPlayer.loop) {
-        audioPlayer.play();
+        startPlayback().catch(console.error);
       }
     });
   </script>
